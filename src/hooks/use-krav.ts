@@ -67,6 +67,7 @@ export function useLagreKrav(vegobjekttypeId: number, egenskaper: EgenskapInfo[]
   const key = kravKey(vegobjekttypeId);
 
   return useMutation({
+    mutationKey: key,
     mutationFn: async (endring: Kravendring) => {
       const resultat = await lagreKravendring(endring);
       if (!resultat.ok) throw new Error(resultat.feil);
@@ -81,6 +82,7 @@ export function useLagreKrav(vegobjekttypeId: number, egenskaper: EgenskapInfo[]
       if (kontekst?.forrige) queryClient.setQueryData(key, kontekst.forrige);
     },
     onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: key }) > 1) return;
       queryClient.invalidateQueries({ queryKey: key });
       queryClient.invalidateQueries({ queryKey: kravoversiktKey });
     },
