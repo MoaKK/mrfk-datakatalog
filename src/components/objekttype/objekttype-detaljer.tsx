@@ -228,6 +228,9 @@ export function ObjekttypeDetaljer({ id }: { id: number }) {
             vegobjekttypeId={id}
             egenskaper={t.egenskapstyper}
             krav={effektiveKrav(krav.data, t.egenskapstyper)}
+            kopier={krav.data?.kopier}
+            kopieringer={krav.data?.kopieringer}
+            vurdert={krav.data?.vurdert ?? false}
             kanRedigere={kanRedigere}
             visNvdbBeskrivelse={visNvdbBeskrivelse}
             visAlleEgenskaper={visAlleEgenskaper}
