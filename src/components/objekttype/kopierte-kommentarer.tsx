@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { UtvidbarTekst } from "@/components/objekttype/utvidbar-tekst";
 import { useKopiering } from "@/hooks/use-kopiering";
@@ -21,16 +22,23 @@ export function KopierteKommentarer({ kopier, vegobjekttypeId, kanRedigere, vurd
       {kopier.map((k) => (
         <li key={k.kopieringId} className="flex flex-col gap-0.5 border-l-2 pl-2">
           <UtvidbarTekst tekst={k.tekst} hva="den kopierte kommentaren" />
-          <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <span title={`Kommentaren er kopiert fra ${k.kildeNavn}`}>
-              Kopiert fra {k.kildeNavn}
-            </span>
-            {kanRedigere && !vurdert && (
-              <span title="Andre ser ikke kopierte kommentarer før objektet er gjennomgått">
-                (vises for andre når objektet er gjennomgått)
+          {kanRedigere && (
+            <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+              <span>
+                Kopiert fra{" "}
+                <Link
+                  href={`/objekt/${k.kildeVegobjekttypeId}`}
+                  title={`Gå til ${k.kildeNavn}, der kommentaren ble kopiert fra`}
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  {k.kildeNavn}
+                </Link>
               </span>
-            )}
-            {kanRedigere && (
+              {!vurdert && (
+                <span title="Andre ser ikke kopierte kommentarer før objektet er gjennomgått">
+                  (vises for andre når objektet er gjennomgått)
+                </span>
+              )}
               <Button
                 variant="link"
                 size="sm"
@@ -41,8 +49,8 @@ export function KopierteKommentarer({ kopier, vegobjekttypeId, kanRedigere, vurd
               >
                 Fjern
               </Button>
-            )}
-          </span>
+            </span>
+          )}
         </li>
       ))}
       {fjern.isError && <li className="text-xs text-destructive">{fjern.error.message}</li>}
