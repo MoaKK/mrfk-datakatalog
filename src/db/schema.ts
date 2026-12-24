@@ -61,3 +61,36 @@ export const kravhendelse = pgTable(
     check("kravhendelse_beskrivelse_lengde", sql`char_length(${t.beskrivelse}) <= 300`),
   ],
 );
+
+export const kommentarkopiering = pgTable(
+  "kommentarkopiering",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    kildeVegobjekttypeId: integer("kilde_vegobjekttype_id").notNull(),
+    kildeEgenskapstypeId: integer("kilde_egenskapstype_id").notNull(),
+    egenskapNavn: text("egenskap_navn").notNull(),
+    tekst: text("tekst").notNull(),
+    opprettet: timestamp("opprettet", { withTimezone: true }).notNull().defaultNow(),
+    oppdatert: timestamp("oppdatert", { withTimezone: true }).notNull().defaultNow(),
+    utfortAv: text("utfort_av").references(() => user.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("kommentarkopiering_kilde_idx").on(t.kildeVegobjekttypeId, t.kildeEgenskapstypeId),
+    check("kommentarkopiering_tekst_lengde", sql`char_length(${t.tekst}) <= 1000`),
+  ],
+);
+
+export const kopiertKommentar = pgTable(
+  "kopiert_kommentar",
+  {
+    kopieringId: integer("kopiering_id")
+      .notNull()
+      .references(() => kommentarkopiering.id, { onDelete: "cascade" }),
+    vegobjekttypeId: integer("vegobjekttype_id").notNull(),
+    egenskapstypeId: integer("egenskapstype_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.kopieringId, t.vegobjekttypeId] }),
+    index("kopiert_kommentar_mal_idx").on(t.vegobjekttypeId, t.egenskapstypeId),
+  ],
+);
