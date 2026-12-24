@@ -50,6 +50,13 @@
       "when": 1795384573023,
       "tag": "0006_tan_red_wolf",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798102373155,
+      "tag": "0007_flawless_blue_marvel",
+      "breakpoints": true
     }
   ]
 }
