@@ -15,9 +15,11 @@ import {
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
 import { BeskrivelseRedigerer } from "@/components/objekttype/beskrivelse-redigerer";
+import { KopierKommentar } from "@/components/objekttype/kopier-kommentar";
+import { KopierteKommentarer } from "@/components/objekttype/kopierte-kommentarer";
 import { UtvidbarTekst } from "@/components/objekttype/utvidbar-tekst";
 import { ViktighetBadge } from "@/components/viktighet-badge";
-import type { Egenskapskrav } from "@/lib/krav/typer";
+import type { Egenskapskrav, Kommentarkopiering, KopiertKommentar } from "@/lib/krav/typer";
 import type { Egenskapstype } from "@/lib/nvdb/schemas";
 import { vegkartTillattVerdi } from "@/lib/nvdb/vegkart";
 import { TOPPLINJE_KNAPP } from "@/lib/topplinje";
@@ -30,6 +32,9 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onKreves?: (kreves: boolean) => void;
   onBeskrivelse?: (tekst: string) => Promise<void>;
+  kopier?: KopiertKommentar[];
+  kopieringer?: Kommentarkopiering[];
+  vurdert?: boolean;
 }
 
 function VegkartLenke({ href, hva }: { href: string; hva: string }) {
@@ -71,6 +76,9 @@ export function EgenskapDialog({
   onOpenChange,
   onKreves,
   onBeskrivelse,
+  kopier = [],
+  kopieringer = [],
+  vurdert = false,
 }: Props) {
   const verdier = [...(egenskap?.tillatte_verdier ?? [])].sort(
     (a, b) => (a.sorteringsnummer ?? 0) - (b.sorteringsnummer ?? 0),
@@ -129,7 +137,7 @@ export function EgenskapDialog({
                 </FieldLabel>
               </Field>
 
-              {(krav?.beskrivelse || kanRedigere) && (
+              {(krav?.beskrivelse || kanRedigere || kopier.length > 0) && (
                 <Seksjon tittel="Kommentar fra Geodata">
                   <BeskrivelseRedigerer
                     verdi={krav?.beskrivelse ?? null}
@@ -137,7 +145,23 @@ export function EgenskapDialog({
                     kanRedigere={kanRedigere}
                     onLagre={onBeskrivelse ?? (() => Promise.resolve())}
                   />
+                  <KopierteKommentarer
+                    kopier={kopier}
+                    vegobjekttypeId={vegobjekttypeId}
+                    kanRedigere={kanRedigere}
+                    vurdert={vurdert}
+                  />
                 </Seksjon>
+              )}
+
+              {kanRedigere && (
+                <KopierKommentar
+                  vegobjekttypeId={vegobjekttypeId}
+                  egenskapstypeId={egenskap.id}
+                  egenskapNavn={egenskap.navn}
+                  harEgenKommentar={!!krav?.beskrivelse}
+                  kopieringer={kopieringer}
+                />
               )}
 
               <Separator />

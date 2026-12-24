@@ -72,6 +72,8 @@ export function anvendEndring(
     vurdert: false,
     sistRevidert: null,
     antallHendelser: 0,
+    kopier: [],
+    kopieringer: [],
   };
   if (endring.type === "fkb") return { ...d, fkb: endring.fkb };
   if (endring.type === "elektro") return { ...d, elektro: endring.elektro };

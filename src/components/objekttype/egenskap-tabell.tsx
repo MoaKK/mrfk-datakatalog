@@ -13,9 +13,10 @@ import {
 } from "@/components/ui/table";
 import { BeskrivelseRedigerer } from "@/components/objekttype/beskrivelse-redigerer";
 import { EgenskapDialog } from "@/components/objekttype/egenskap-dialog";
+import { KopierteKommentarer } from "@/components/objekttype/kopierte-kommentarer";
 import { UtvidbarTekst } from "@/components/objekttype/utvidbar-tekst";
 import { ViktighetBadge } from "@/components/viktighet-badge";
-import type { Kravdata } from "@/lib/krav/typer";
+import type { Kommentarkopiering, KopiertKommentar, Kravdata } from "@/lib/krav/typer";
 import { erRedigerbar, PAKREVDE_VIKTIGHETER } from "@/lib/krav/standard";
 import type { Egenskapstype } from "@/lib/nvdb/schemas";
 
@@ -28,6 +29,9 @@ interface Props {
   visAlleEgenskaper?: boolean;
   onKreves?: (egenskapstypeId: number, kreves: boolean) => void;
   onBeskrivelse?: (egenskapstypeId: number, beskrivelse: string) => Promise<void>;
+  kopier?: KopiertKommentar[];
+  kopieringer?: Kommentarkopiering[];
+  vurdert?: boolean;
 }
 
 export function EgenskapTabell({
@@ -39,7 +43,11 @@ export function EgenskapTabell({
   visAlleEgenskaper = false,
   onKreves,
   onBeskrivelse,
+  kopier = [],
+  kopieringer = [],
+  vurdert = false,
 }: Props) {
+  const kopierFor = (id: number) => kopier.filter((k) => k.egenskapstypeId === id);
   const [valgtId, setValgtId] = useState<number | null>(null);
   const lagreBeskrivelse = (id: number) => (tekst: string) =>
     onBeskrivelse ? onBeskrivelse(id, tekst) : Promise.resolve();
@@ -52,7 +60,8 @@ export function EgenskapTabell({
           visAlleEgenskaper ||
           PAKREVDE_VIKTIGHETER.has(e.viktighet) ||
           krav?.[String(e.id)]?.kreves === true ||
-          !!krav?.[String(e.id)]?.beskrivelse),
+          !!krav?.[String(e.id)]?.beskrivelse ||
+          kopierFor(e.id).length > 0),
     )
     .sort((a, b) => (a.sorteringsnummer ?? 0) - (b.sorteringsnummer ?? 0));
 
@@ -95,6 +104,7 @@ export function EgenskapTabell({
         )}
         {synlige.map((e) => {
           const k = krav?.[String(e.id)];
+          const kopierHer = kopierFor(e.id);
           return (
             <TableRow key={e.id}>
               <TableCell
@@ -127,13 +137,19 @@ export function EgenskapTabell({
                     <UtvidbarTekst tekst={e.veiledning} hva="forklaringen fra NVDB" />
                   </span>
                 )}
-                {(k?.beskrivelse || kanRedigere) && (
+                {(k?.beskrivelse || kanRedigere || kopierHer.length > 0) && (
                   <span className="mt-2 block md:hidden">
                     <BeskrivelseRedigerer
                       verdi={k?.beskrivelse ?? null}
                       navn={e.navn}
                       kanRedigere={kanRedigere}
                       onLagre={lagreBeskrivelse(e.id)}
+                    />
+                    <KopierteKommentarer
+                      kopier={kopierHer}
+                      vegobjekttypeId={vegobjekttypeId}
+                      kanRedigere={kanRedigere}
+                      vurdert={vurdert}
                     />
                   </span>
                 )}
@@ -159,6 +175,12 @@ export function EgenskapTabell({
                   kanRedigere={kanRedigere}
                   onLagre={lagreBeskrivelse(e.id)}
                 />
+                <KopierteKommentarer
+                  kopier={kopierHer}
+                  vegobjekttypeId={vegobjekttypeId}
+                  kanRedigere={kanRedigere}
+                  vurdert={vurdert}
+                />
               </TableCell>
             </TableRow>
           );
@@ -175,6 +197,9 @@ export function EgenskapTabell({
       }}
       onKreves={valgt ? (kreves) => onKreves?.(valgt.id, kreves) : undefined}
       onBeskrivelse={valgt ? lagreBeskrivelse(valgt.id) : undefined}
+      kopier={valgt ? kopierFor(valgt.id) : []}
+      kopieringer={valgt ? kopieringer.filter((k) => k.egenskapstypeId === valgt.id) : []}
+      vurdert={vurdert}
     />
     </>
   );

@@ -12,6 +12,33 @@ export interface Kravdata {
   vurdert: boolean;
   sistRevidert: string | null;
   antallHendelser: number;
+  kopier: KopiertKommentar[];
+  kopieringer: Kommentarkopiering[];
+}
+
+export interface KopiertKommentar {
+  kopieringId: number;
+  egenskapstypeId: number;
+  tekst: string;
+  kildeVegobjekttypeId: number;
+  kildeNavn: string;
+}
+
+export interface Kommentarkopiering {
+  id: number;
+  egenskapstypeId: number;
+  tekst: string;
+  antall: number;
+  opprettet: string;
+}
+
+export interface Kopimal {
+  vegobjekttypeId: number;
+  vegobjekttypeNavn: string;
+  egenskapstypeId: number;
+  harKommentar: boolean;
+  harSammeKommentar: boolean;
+  vurdert: boolean;
 }
 
 export interface Kravhendelse {
