@@ -109,6 +109,7 @@ export function ObjekttypeDetaljer({ id }: { id: number }) {
   const markertElektro = krav.data?.elektro === true;
   const elektroViaKategori = iElektroKategori((t.kategorier ?? []).map((k) => k.id));
   const elektro = markertElektro || elektroViaKategori;
+  const lasterKrav = krav.isPending;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 md:gap-4">
@@ -126,8 +127,9 @@ export function ObjekttypeDetaljer({ id }: { id: number }) {
         </Alert>
       )}
 
-      {(kanRedigere || krav.data?.sistRevidert) && (
+      {(kanRedigere || lasterKrav || krav.data?.sistRevidert) && (
         <div className="flex items-center justify-end gap-3">
+          {lasterKrav && <Skeleton className="h-5 w-44" />}
           {krav.data?.sistRevidert && (
             <span
               className="text-sm text-muted-foreground"
@@ -156,6 +158,7 @@ export function ObjekttypeDetaljer({ id }: { id: number }) {
           await lagre.mutateAsync({ type: "fkbKommentar", vegobjekttypeId: id, kommentar });
         }}
         elektro={elektro}
+        lasterKrav={lasterKrav}
         tilleggsinformasjon={krav.data?.tilleggsinformasjon ?? null}
         onTilleggsinformasjon={async (tekst) => {
           await lagre.mutateAsync({ type: "tilleggsinformasjon", vegobjekttypeId: id, tekst });
@@ -209,6 +212,18 @@ export function ObjekttypeDetaljer({ id }: { id: number }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {lasterKrav ? (
+            <span
+              className="flex flex-col gap-2"
+              aria-busy="true"
+              aria-label="Laster krav til innlevering"
+              title="Laster krav til innlevering"
+            >
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton key={i} className="h-10 w-full" />
+              ))}
+            </span>
+          ) : (
           <EgenskapTabell
             vegobjekttypeId={id}
             egenskaper={t.egenskapstyper}
@@ -228,6 +243,7 @@ export function ObjekttypeDetaljer({ id }: { id: number }) {
               });
             }}
           />
+          )}
         </CardContent>
       </Card>
 

@@ -14,6 +14,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DatakategoriBadge } from "@/components/datakategori-badge";
 import { BeskrivelseRedigerer } from "@/components/objekttype/beskrivelse-redigerer";
 import { UtvidbarTekst } from "@/components/objekttype/utvidbar-tekst";
@@ -110,6 +111,7 @@ interface Props {
   tilleggsinformasjon?: string | null;
   onTilleggsinformasjon?: (tekst: string) => Promise<void>;
   elektro?: boolean;
+  lasterKrav?: boolean;
 }
 
 export function ObjekttypeHode({
@@ -122,6 +124,7 @@ export function ObjekttypeHode({
   tilleggsinformasjon = null,
   onTilleggsinformasjon,
   elektro = false,
+  lasterKrav = false,
 }: Props) {
   const kategorier = useKategorier();
   const kategoriNavn = new Map((kategorier.data ?? []).map((k) => [k.id, k.navn]));
@@ -197,6 +200,9 @@ export function ObjekttypeHode({
         {type.veiledning && <p className="text-muted-foreground">{type.veiledning}</p>}
       <Separator />
 
+        {lasterKrav ? (
+          <Skeleton className="h-5 w-56" title="Laster FKB-krav" />
+        ) : (
         <span className="flex flex-col gap-2">
           <Field
             orientation="horizontal"
@@ -229,6 +235,7 @@ export function ObjekttypeHode({
           </span>
         )}
         </span>
+        )}
 
         {geometrier.length > 0 && (
           <>
@@ -244,7 +251,14 @@ export function ObjekttypeHode({
           </>
         )}
 
-        {(tilleggsinformasjon || kanRedigere) && (
+        {lasterKrav && (
+          <>
+            <Separator />
+            <Skeleton className="h-12 w-full" title="Laster tilleggsinformasjon" />
+          </>
+        )}
+
+        {!lasterKrav && (tilleggsinformasjon || kanRedigere) && (
           <>
             <Separator />
             <span className="flex flex-col gap-2">
