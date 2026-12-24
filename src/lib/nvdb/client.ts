@@ -69,3 +69,49 @@ export async function hentVegobjekttypeMedRelasjoner(id: number) {
     },
   };
 }
+const registerEgenskapSchema = z.object({
+  id: z.number(),
+  navn: z.string(),
+  egenskapstype: z.string(),
+  viktighet: z.string().nullish(),
+});
+
+const registerTypeSchema = z.object({
+  id: z.number(),
+  navn: z.string(),
+  egenskapstyper: z.array(registerEgenskapSchema).nullish(),
+});
+
+export interface RegisterTreff {
+  vegobjekttypeId: number;
+  vegobjekttypeNavn: string;
+  egenskapstypeId: number;
+}
+
+export function registerNokkel(navn: string, egenskapstype: string) {
+  return `${navn.trim().toLowerCase()}|${egenskapstype}`;
+}
+
+export async function hentEgenskapsregister(): Promise<Record<string, RegisterTreff[]>> {
+  "use cache: remote";
+  cacheLife("days");
+
+  const data = await nvdbFetch("/vegobjekttyper");
+  const typer = z.array(registerTypeSchema).parse(data);
+  const register: Record<string, RegisterTreff[]> = {};
+
+  for (const type of typer) {
+    for (const e of type.egenskapstyper ?? []) {
+      if (e.egenskapstype === "Geometri" || e.egenskapstype === "Liste") continue;
+      if (e.viktighet === "HISTORISK") continue;
+      const nokkel = registerNokkel(e.navn, e.egenskapstype);
+      (register[nokkel] ??= []).push({
+        vegobjekttypeId: type.id,
+        vegobjekttypeNavn: type.navn,
+        egenskapstypeId: e.id,
+      });
+    }
+  }
+
+  return register;
+}
